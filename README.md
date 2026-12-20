@@ -25,3 +25,5 @@ Unity 6000.6.3f1, Built-in Render Pipeline. Откройте `Assets/Casino.unit
 ## Структура
 
 `LastBet.cs` — правила, дилер и баланс; `Hall.cs` — процедурные модели и материалы; `Motion.cs` — камера, звук и анимации; `Interface.cs` — русскоязычный интерфейс. `Art.py` — необязательная перегенерация текстур (Windows, Python, Pillow, Georgia Bold). PNG уже в проекте.
+
+Проверка игровых переходов и предметов: запустите Unity с аргументами `-batchmode -projectPath "<путь к LastBet>" -executeMethod TableCheck.Run -logFile check.log`. Проверка сама закрывает редактор, успешный результат — `TABLE CHECK PASSED`.

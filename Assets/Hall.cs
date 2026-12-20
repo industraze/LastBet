@@ -8,7 +8,7 @@ public partial class LastBet
 {
     const string Gold="C28B44", Wood="Walnut", Ink="171317", Ivory="E0CFB0", Wine="691825", Fire="!FFB85A";
     readonly Dictionary<string,Material> palette=new();
-    Transform wheel,ball,head,face,handL,handR,door,coin,bonus,bell;
+    Transform wheel,ball,head,face,handL,handR,door,coin,bonus,bell,globe;
     readonly List<Transform> guests=new(), lamps=new();
     readonly List<Light> lights=new();
     Camera cam;
@@ -62,6 +62,7 @@ public partial class LastBet
     {
         Application.targetFrameRate=90;
         cam=Camera.main;
+        cam.gameObject.AddComponent<Film>();
         cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=Color.black;
         cam.nearClipPlane=.018f;cam.fieldOfView=57;
         RenderSettings.skybox=null;RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Flat;
@@ -87,7 +88,7 @@ public partial class LastBet
                 foreach(float y in new[]{-.68f,-.5f,2.95f,3.3f,3.56f})Disc(col,P(0,y,0),.38f,.12f,Gold);
                 Shape(hall,P(s*(2+j*2),1.4f,13.76f),P(.08f,4.6f,.2f),Gold);
                 for(int k=0;k<2;k++){
-                    var t=Group(hall,P(s*(2.15f+k*5.1f),0,1.85f+j*3.25f),"Salon");
+                    var t=Group(hall,P(s*(2.55f+k*5.1f),0,2.4f+j*3.25f),"Salon");
                     Disc(t,V.zero,.84f,.15f,Wood);Disc(t,V.up*.08f,.8f,.025f,"Felt");
                     Disc(t,V.down*.45f,.19f,.8f,Wood);
                     Disc(t,V.up*2.85f,.022f,1.7f,Gold);
@@ -111,6 +112,7 @@ public partial class LastBet
                         Disc(u,V.up*.5f,.086f,.25f,"AF7758");
                         Orb(u,P(0,.61f,-.04f),P(.23f,.32f,.25f),"AE7754");
                         Orb(u,P(0,.69f,0),P(.26f,.23f,.27f),Ink);
+                        for(int f=-1;f<=1;f+=2)Orb(u,P(f*.047f,.615f,-.15f),P(.046f,.024f,.018f),Ink);
                         if(i==2){Disc(u,V.up*.73f,.21f,.025f,Ink);Disc(u,V.up*.8f,.14f,.15f,Ink);}
                         for(int f=-1;f<=1;f+=2)Rod(u,P(f*.2f,.34f,0),P(f*.26f,.13f,-.36f),.071f,Ink);
                     }
@@ -119,7 +121,7 @@ public partial class LastBet
         }
         Disc(transform,V.up*2.92f,.015f,1.65f,Ink);
         Disc(transform,V.up*2.1f,.26f,.07f,Gold);
-        Orb(transform,V.up*1.97f,P(.18f,.25f,.18f),Fire);
+        globe=Orb(transform,V.up*1.97f,P(.18f,.25f,.18f),Fire);
         bulb=Lamp(transform,P(0,1.58f,-.29f),3.7f,2.7f);
         bulb.shadows=LightShadows.Soft;bulb.shadowBias=.012f;
     }
@@ -164,7 +166,7 @@ public partial class LastBet
         crt=Group(tv,P(-.26f,.143f,-.204f),"Score").gameObject.AddComponent<TextMesh>();
         crt.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         crt.GetComponent<MeshRenderer>().sharedMaterial=crt.font.material;
-        crt.characterSize=.013f;crt.fontSize=44;crt.color=new Color(.54f,1,.48f);
+        crt.characterSize=.0115f;crt.fontSize=44;crt.color=new Color(.54f,1,.48f);
     }
     void Host()
     {
@@ -211,7 +213,7 @@ public partial class LastBet
         for(int s=-1;s<=1;s+=2){
             Orb(face,P(s*.06f,.004f,-.144f),P(.086f,.049f,.035f),Ink);
             Orb(face,P(s*.057f,.003f,-.162f),V.one*(Form<2?.014f:.023f),Form<2?Ivory:"!FF3B12");
-            Rod(face,P(.022f*s,.032f,-.153f),P(.104f*s,.061f,-.119f),.011f,Ink);
+            Rod(face,P(.022f*s,.035f,-.153f),P(.104f*s,.052f,-.119f),.007f,Ink);
             if(Form==0)Orb(face,P(s*.139f,-.024f,0),P(.043f,.093f,.052f),skin);
             if(Form>=1&&(s==1||Form>=2)){
                 Rod(face,P(.063f*s,-.013f,-.162f),P(.042f*s,-.065f,-.163f),.004f,Ink);

@@ -9,6 +9,8 @@ public partial class LastBet
     AudioSource fx,music;
     readonly Dictionary<int,AudioClip> sounds=new();
     float clock;
+    float escape;
+    Transform usedProp;
     void AudioSetup()
     {
         fx=gameObject.AddComponent<AudioSource>();music=gameObject.AddComponent<AudioSource>();
@@ -48,8 +50,12 @@ public partial class LastBet
             lookY=Clamp(lookY-Input.GetAxis("Mouse Y")*2,-40,34);
         }else{lookX=Lerp(lookX,0,Time.deltaTime*8);lookY=Lerp(lookY,0,Time.deltaTime*8);}
         float time=Time.time;
-        cam.transform.position=V.Lerp(P(0,.76f+Sin(time*1.4f)*.003f,-1.47f),center+P(0,1.15f,-.2f),zoom);
-        cam.transform.rotation=Quaternion.Slerp(Quaternion.Euler(17+gesture*14+lookY,lookX,0),Quaternion.Euler(80,0,0),zoom);
+        cam.transform.position=V.Lerp(P(0,.77f+Sin(time*1.4f)*.003f,-1.79f+gesture*.23f),center+P(0,1.15f,-.2f),zoom);
+        cam.transform.rotation=Quaternion.Slerp(Quaternion.Euler(16.6f+gesture*12+lookY,lookX,0),Quaternion.Euler(80,0,0),zoom);
+        if(escape>0){
+            cam.transform.position=V.Lerp(cam.transform.position,P(-.95f,1.15f,-.5f),escape);
+            cam.transform.rotation=Quaternion.Slerp(cam.transform.rotation,Quaternion.Euler(3,4,0),escape);
+        }
         if(phase!=Phase.End){
             head.localEulerAngles=P(zoom*23+4*Sin(time*1.35f),-zoom*29+5*Sin(time*.7f),Form*2*Sin(time*2)+
                 (Form>2?Pow(Max(0,Sin(time*4)),35)*12:0));
@@ -75,7 +81,8 @@ public partial class LastBet
     void Pause(bool value){paused=value;Time.timeScale=value?0:1;AudioListener.pause=value;}
     void ResetRoom()
     {
-        gloom=zoom=gesture=0; stage=1;lives=3;turn=player=house=0;
+        gloom=zoom=gesture=escape=0; stage=1;lives=3;turn=player=house=0;
+        globe.gameObject.SetActive(true);
         coin.gameObject.SetActive(false);bonus.gameObject.SetActive(false);
         foreach(var g in guests){g.gameObject.SetActive(true);g.localPosition=V.zero;}
         door.localPosition=P(0,0,13.7f);
@@ -83,11 +90,11 @@ public partial class LastBet
     }
     void Lighting()
     {
-        RenderSettings.ambientLight=Color.Lerp(new Color(.19f,.142f,.154f),new Color(.017f,.008f,.012f),gloom/4);
+        RenderSettings.ambientLight=Color.Lerp(new Color(.108f,.072f,.076f),new Color(.008f,.003f,.006f),gloom/4);
         music.volume=.72f-.15f*gloom;
         for(int i=0;i<lights.Count;i++){
             float amount=Clamp01(4-i%4-gloom);
-            lights[i].intensity=amount*(2.45f-.32f*gloom);
+            lights[i].intensity=amount*(1.68f-.28f*gloom);
             lamps[i].gameObject.SetActive(amount>.3f);
         }
     }
@@ -110,11 +117,12 @@ public partial class LastBet
     {
         Sound(98,2);
         var opening=Shape(transform,P(0,.65f,13.89f),P(2.28f,3.35f,.04f),"!FFEDAC");
-        for(float t=0;t<1;t+=Time.deltaTime/2){
+        for(float t=0;t<1&&phase==Phase.End;t+=Time.deltaTime/2){
             door.localPosition=P(SmoothStep(0,2.7f,t),0,13.7f);
+            escape=SmoothStep(0,1,t);
             bulb.intensity=2*(1-t);yield return null;
         }
-        bulb.intensity=0;
+        if(phase==Phase.End){bulb.intensity=0;globe.gameObject.SetActive(false);}
         while(phase==Phase.End)yield return null;
         Destroy(opening.gameObject);
     }
@@ -126,6 +134,7 @@ public partial class LastBet
     }
     IEnumerator Roll(int raw,int final)
     {
+        if(usedProp)Destroy(usedProp.gameObject);
         Sound(1150,.8f);
         var start=wheel.eulerAngles.y;
         float end=start+720+Repeat(180-Slot(raw)*30-start,360);
@@ -156,6 +165,7 @@ public partial class LastBet
     }
     IEnumerator Gesture(int id)
     {
+        if(usedProp)Destroy(usedProp.gameObject);
         var prop=Group(transform,V.zero,names[id]);
         var breakage=Group(prop,V.zero,"Fracture");
         V mid=P(.18f,.48f,-.81f), pocket=P(.42f,-.31f,-.99f), end=P(.25f,.028f,-.52f);
@@ -192,7 +202,7 @@ public partial class LastBet
             float rise=SmoothStep(0,1,t*3),action=Clamp01((t-.34f)/.34f),drop=SmoothStep(0,1,(t-.68f)/.24f);
             gesture=rise*(1-SmoothStep(0,1,(t-.85f)*7));
             V point=V.Lerp(pocket,mid,rise), other=P(-.22f,.33f,-.8f);
-            if(id==1)point=V.Lerp(point,P(.66f,.053f,-.77f),Pow(Sin(action*PI),5));
+            if(id==1)point=V.Lerp(point,P(.71f,.053f,-.77f),Pow(Sin(action*PI),5));
             if(id==2)point+=P(-.18f,.077f,-.27f)*Sin(action*PI);
             if(id==3)point=V.Lerp(point,other,action)+V.up*.24f*Sin(action*PI);
             if(id==4)point+=V.down*.16f*action;
@@ -209,6 +219,11 @@ public partial class LastBet
             }
             yield return null;
         }
-        gesture=0;handL.position=handR.position=V.down;Destroy(prop.gameObject);
+        gesture=0;handL.position=handR.position=V.down;
+        if(id==3)Destroy(prop.gameObject);
+        else{
+            usedProp=prop;
+            Destroy(prop.gameObject,id==0?30:2.5f);
+        }
     }
 }

@@ -51,8 +51,9 @@ public partial class LastBet : MonoBehaviour
     }
     void Draft()
     {
-        phase=Phase.Draft;
-        selected=-1; voice=openings[Form]; status="";
+        phase=Phase.Draft;turn=player=house=0;
+        coin.gameObject.SetActive(false);bonus.gameObject.SetActive(false);
+        selected=-1; voice=endless?"Договор продлён. У этой ночи нет последнего часа.":openings[Form]; status="";
         offers.Clear(); spent.Clear();
         offers.AddRange(Enumerable.Range(0,5).Except(bag).OrderBy(_=>R.value).Take(bag.Count==0?3:2));
     }
@@ -135,7 +136,7 @@ public partial class LastBet : MonoBehaviour
         won=player>house;
         if(!won)lives--;
         phase=Phase.Round;
-        voice=won?closing[Form]:lives>0?"Одно биение за один долг. Сыграем ещё?":"Теперь вы будете сидеть у колонны.";
+        voice=won?(endless&&stage>=5?"Красивая победа. А теперь посмотрите на часы.":closing[Form]):lives>0?"Одно биение за один долг. Сыграем ещё?":"Теперь вы будете сидеть у колонны.";
         if(lives==0||won&&stage==5&&!endless){
             phase=Phase.End;
             if(won){PlayerPrefs.SetInt("free",1);PlayerPrefs.Save();StartCoroutine(Exit());}

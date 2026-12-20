@@ -34,7 +34,7 @@ public partial class LastBet
         if(rules||paused||phase==Phase.Title){Menu();return;}
         Box(0,0,width,66,"0D0909DF");
         Label(14,0,290,34,$"ПЕЧАТЬ   {stage}   /   "+(endless?"∞":"5"),19,"E9B96D");
-        Label(14,29,290,32,$"ЖИЗНИ   {lives}    •    ХОД   "+(Duel?"ДУЭЛЬ":turn+" / 5"),16);
+        Label(14,29,290,32,$"ЖИЗНИ   {lives}    •    "+(turn==0?"ПОДГОТОВКА":Duel?"ДУЭЛЬ":"ХОД   "+turn+" / 5"),16);
         Label(mid-260,0,520,65,$"ВЫ    {player:00}      :      {house:00}    ДИЛЕР",28);
         Label(width-325,0,310,64,"Дилер   /   "+(phase==Phase.Draft?"—":dealer<0?"скрыто":NameOf(dealer)),20,"E9B96D");
         if(phase!=Phase.Draft&&phase!=Phase.End&&status!=""){
